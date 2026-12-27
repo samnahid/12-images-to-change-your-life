@@ -21,6 +21,8 @@ html, body { height: 100%; margin: 0; background: #111; overflow: hidden; }
 #bar button:focus-visible { outline: 2px solid #7ab8ff; }
 #bar button:disabled { opacity: 0.35; cursor: default; }
 #count { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+#dots { min-width: 96px; text-align: center; font-size: 11px; letter-spacing: 3px; }
+#stage.settled :not(.fresh) { animation: none !important; }
 .idle #bar { opacity: 0; pointer-events: none; }
 .idle { cursor: none; }
 #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 40vh; overflow: auto; box-sizing: border-box; padding: 20px 24px 88px; background: #fffef2; color: #111; font: 20px/1.6 'Hind Siliguri', 'Nirmala UI', system-ui, sans-serif; white-space: pre-line; }
@@ -32,9 +34,10 @@ html, body { height: 100%; margin: 0; background: #111; overflow: hidden; }
 <main id="stage" aria-live="polite"></main>
 <div id="notes" lang="bn" hidden></div>
 <nav id="bar" aria-label="Slide controls">
-  <button id="prev" aria-label="Previous slide">&#8592;</button>
+  <button id="prev" aria-label="Back one step">&#8592;</button>
   <span id="count"></span>
-  <button id="next" aria-label="Next slide">&#8594;</button>
+  <span id="dots" aria-hidden="true"></span>
+  <button id="next" aria-label="Forward one step">&#8594;</button>
   <button id="again" aria-label="Replay this slide">&#8635;</button>
   <button id="note" aria-label="Speaker notes" aria-pressed="false">&#9776;</button>
   <button id="full" aria-label="Full screen">&#9974;</button>
@@ -45,19 +48,43 @@ const slides = [...document.querySelectorAll('template[data-slide]')];
 const $ = id => document.getElementById(id);
 const stage = $('stage'), notes = $('notes');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-let at = 0, idle;
+let at = 0, step = 0, steps = [], idle;
 
 // Only the current slide is in the page, so its animations start fresh each time.
-function show(n) {
+// done: open with every click already played, as when going back.
+function show(n, done = false) {
   if (n < 0 || n >= slides.length) return;
   at = n;
   stage.replaceChildren(slides[at].content.cloneNode(true));
   if (still.matches) stage.querySelectorAll('svg').forEach(s => s.pauseAnimations());
+  const parts = [...stage.querySelectorAll('.fragment')];
+  steps = [...new Set(parts.map(p => +p.dataset.fragmentIndex))].sort((a, b) => a - b)
+    .map(i => parts.filter(p => +p.dataset.fragmentIndex === i));
+  step = done ? steps.length : 0;
+  if (done) {
+    stage.classList.add('settled');
+    parts.forEach(p => p.classList.add('visible'));
+  } else stage.classList.remove('settled');
   notes.textContent = stage.querySelector('aside')?.textContent ?? '';
-  $('count').textContent = `${at + 1} / ${slides.length}`;
-  $('prev').disabled = at === 0;
-  $('next').disabled = at === slides.length - 1;
+  status();
   history.replaceState(null, '', '#' + (at + 1));
+}
+function status() {
+  $('count').textContent = `${at + 1} / ${slides.length}`;
+  $('dots').textContent = '●'.repeat(step) + '○'.repeat(steps.length - step);
+  $('prev').disabled = at === 0 && step === 0;
+  $('next').disabled = at === slides.length - 1 && step === steps.length;
+}
+// One click: the next part of this slide, or the next slide.
+function forward() {
+  if (step === steps.length) return show(at + 1);
+  steps[step++].forEach(p => p.classList.add('visible', 'fresh'));
+  status();
+}
+function back() {
+  if (step === 0) return show(at - 1, true);
+  steps[--step].forEach(p => p.classList.remove('visible', 'fresh'));
+  status();
 }
 function fromHash() {
   const n = parseInt(location.hash.slice(1), 10) || 1;
@@ -81,8 +108,8 @@ function toggleFull() {
   else document.documentElement.requestFullscreen?.().catch(() => {});
 }
 const keys = {
-  ArrowRight: () => show(at + 1), ArrowDown: () => show(at + 1), PageDown: () => show(at + 1), ' ': () => show(at + 1),
-  ArrowLeft: () => show(at - 1), ArrowUp: () => show(at - 1), PageUp: () => show(at - 1),
+  ArrowRight: forward, ArrowDown: forward, PageDown: forward, ' ': forward,
+  ArrowLeft: back, ArrowUp: back, PageUp: back,
   Home: () => show(0), End: () => show(slides.length - 1),
   r: () => show(at), n: toggleNotes, f: toggleFull,
 };
@@ -92,9 +119,9 @@ addEventListener('keydown', e => {
   const go = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (go) { e.preventDefault(); wake(); go(); }
 });
-stage.addEventListener('click', e => { if (!e.target.closest('a')) show(at + (e.clientX < innerWidth / 4 ? -1 : 1)); });
-$('prev').onclick = () => show(at - 1);
-$('next').onclick = () => show(at + 1);
+stage.addEventListener('click', e => { if (!e.target.closest('a')) e.clientX < innerWidth / 4 ? back() : forward(); });
+$('prev').onclick = back;
+$('next').onclick = forward;
 $('again').onclick = () => show(at);
 $('note').onclick = toggleNotes;
 $('full').onclick = toggleFull;

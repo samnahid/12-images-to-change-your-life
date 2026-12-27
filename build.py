@@ -50,6 +50,13 @@ def path(d, f="none", s=K, w=3, x=""):
     return f'<path d="{d}" fill="{f}" stroke="{s}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {x}/>'
 
 
+# Entrance animations: each is a class in the CSS below, played when the slide
+# arrives, or as do-<name> when the part's click comes.
+MOVES = (
+    "fade pop wipe down grow leap sink rise walk teeth unwipe splash plank roll write ink bloom rise2 slow trace trail"
+).split()
+
+
 class Slide:
     """One 1920x1080 slide. Positions are in the pixels of the original image;
     sc scales them up and (cx, cy) is the original point that lands in the middle."""
@@ -93,6 +100,27 @@ class Slide:
         s.o.append(
             f'<p class="tx bn fade" lang="bn" style="left:128px;top:966px;width:1664px;color:{color};--i:{round(i*11)}">{txt}</p>'
         )
+
+    def stage(s, steps):
+        """Hold parts of the slide back for clicks.
+
+        steps has one list per click, naming parts by their place in s.o.
+        A part keeps its entrance animation, and parts that share a click
+        follow each other in their usual order. The rest arrive with the slide.
+        """
+        delay = lambda o: int((re.search(r"--i:(\d+)", o) or [0, 0])[1])
+        for click, parts in enumerate(steps):
+            first = min(delay(s.o[n]) for n in parts)
+            for n in parts:
+                tag, cls, rest = re.match(r'(<\w+ class=")([^"]*)(".*)', s.o[n], re.S).groups()
+                moves = [c for c in cls.split() if c in MOVES] or ["fade"]
+                kept = [c for c in cls.split() if c not in MOVES]
+                cls = " ".join(kept + ["fragment"] + ["do-" + m for m in moves])
+                rest = re.sub(r";?--i:\d+", "", rest, count=1)
+                rest = re.sub(
+                    r'style="(.*?);?"', rf'style="\1;--i:{max(0, delay(s.o[n]) - first)}"', rest, count=1
+                )
+                s.o[n] = f'{tag}{cls}" data-fragment-index="{click}{rest}'
 
     def save(s):
         """Write the slide as one HTML <section>."""
@@ -314,7 +342,7 @@ cols = [
     ("Trust", "Proof", "#5CB9AA", "#86CFC4", "#48A093", "#111"),
     ("Sorry", "Change", "#6C5DD0", "#9489E0", "#5646B4", "#fff"),
 ]
-base = ""
+base = []
 WR = []
 SW = []
 for r, (a, b, cc, lt, dk, tc) in enumerate(cols):
@@ -336,7 +364,7 @@ for r, (a, b, cc, lt, dk, tc) in enumerate(cols):
         )
         + "</g>"
     )
-    base += place("5", sw, 0, dy)
+    base.append(place("5", sw, 0, dy))
     WR.append(place("5", wr, 0, dy))
     SW.append(place("5", sq, 0, dy))
 s.svg(
@@ -345,7 +373,8 @@ s.svg(
     cls="wipe",
     i=3,
 )
-s.svg(base, label="Three light bulbs, each wired to its own wall switch")
+for r, name in enumerate(("Love", "Trust", "Sorry")):
+    s.svg(base[r], label=f"A light bulb called {name}, wired to a wall switch")
 for r in range(3):
     q = 6 + r * 13
     dy = r * 166.5
@@ -499,10 +528,14 @@ stream = (
     + '<ellipse cx="238" cy="460" rx="12" ry="14" fill="#DDE7EC" stroke="#111" stroke-width="4.5" transform="rotate(30 238 460)"/>'
 )
 s.svg(
+    place("6", bowl(1, "#C3CEDB", "#A9B7D0", "#A89786", "#9C8877", dead, "#B4C2D2", "")),
+    label="A murky grey fishbowl",
+)
+s.svg(place("6", stream))
+s.svg(
     place(
         "6",
-        bowl(1, "#C3CEDB", "#A9B7D0", "#A89786", "#9C8877", dead, "#B4C2D2", stream)
-        + '<g transform="translate(724 0)">'
+        '<g transform="translate(724 0)">'
         + bowl(2, "#A5DDFC", "#6FC4FA", "#B0772B", "#A2622A", live, "#D5EFFB", "")
         + "".join(
             floaty(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*.85}" fill="#fff"/>', 4, -62, d)
@@ -515,7 +548,7 @@ s.svg(
         )
         + "</g>",
     ),
-    label="A murky grey fishbowl on the left and a clean blue fishbowl on the right",
+    label="A clean blue fishbowl",
 )
 s.svg(
     place(
@@ -745,11 +778,19 @@ wc = (
 s.svg(
     "<defs>"
     + wc("a", 1.6, 3)
+    + '</defs><g filter="url(#a)"><path d="M40 -80H560V90C480 160 420 230 330 250C230 270 90 280 60 245C35 200 40 60 40 -80Z" fill="#ECEAD6"/><path d="M60 150C130 120 230 160 330 150C400 150 470 100 540 110C480 180 400 215 300 225C200 240 90 250 62 230Z" fill="#E3E1CB" opacity=".7"/><path d="M40 -80H330C260 20 150 30 120 90C100 140 90 200 60 220C35 180 40 60 40 -80Z" fill="#C9C7B4" opacity=".6"/><path d="M400 -80H545C540 15 450 20 400 -80Z" fill="#DAD8C6" opacity=".7"/><path d="M470 235C510 225 530 190 540 165C545 200 520 240 480 250Z" fill="#D3D1BE"/></g>',
+    label="A grey watercolour wash",
+)
+s.svg(
+    "<defs>"
     + wc("b", 1.2, 8)
-    + "</defs>"
-    + '<g filter="url(#a)"><path d="M40 -80H560V90C480 160 420 230 330 250C230 270 90 280 60 245C35 200 40 60 40 -80Z" fill="#ECEAD6"/><path d="M60 150C130 120 230 160 330 150C400 150 470 100 540 110C480 180 400 215 300 225C200 240 90 250 62 230Z" fill="#E3E1CB" opacity=".7"/><path d="M40 -80H330C260 20 150 30 120 90C100 140 90 200 60 220C35 180 40 60 40 -80Z" fill="#C9C7B4" opacity=".6"/><path d="M400 -80H545C540 15 450 20 400 -80Z" fill="#DAD8C6" opacity=".7"/><path d="M470 235C510 225 530 190 540 165C545 200 520 240 480 250Z" fill="#D3D1BE"/></g>'
-    + '<g filter="url(#b)"><path d="M125 268H425V290C380 308 170 312 135 300Z" fill="#BDEFA2"/><path d="M60 480C90 445 150 470 220 465C330 455 430 500 560 450C640 420 640 520 625 600C610 660 520 660 440 655H90C55 620 50 540 60 480Z" fill="#F6CBE4"/><path d="M62 480C90 450 118 500 115 560C120 610 110 640 85 645C60 600 52 540 62 480Z" fill="#EFB0D3" opacity=".7"/><path d="M330 545C400 520 470 560 560 530C590 560 560 600 500 590C430 600 360 600 330 545Z" fill="#F0B6D8" opacity=".6"/><path d="M100 655C180 640 380 645 420 662V690H95Z" fill="#8FDB84"/></g>',
-    label="Watercolour washes in grey, pink and green",
+    + '</defs><g filter="url(#b)"><path d="M125 268H425V290C380 308 170 312 135 300Z" fill="#BDEFA2"/></g>'
+)
+s.svg(
+    "<defs>"
+    + wc("d", 1.2, 8)
+    + '</defs><g filter="url(#d)"><path d="M60 480C90 445 150 470 220 465C330 455 430 500 560 450C640 420 640 520 625 600C610 660 520 660 440 655H90C55 620 50 540 60 480Z" fill="#F6CBE4"/><path d="M62 480C90 450 118 500 115 560C120 610 110 640 85 645C60 600 52 540 62 480Z" fill="#EFB0D3" opacity=".7"/><path d="M330 545C400 520 470 560 560 530C590 560 560 600 500 590C430 600 360 600 330 545Z" fill="#F0B6D8" opacity=".6"/><path d="M100 655C180 640 380 645 420 662V690H95Z" fill="#8FDB84"/></g>',
+    label="A pink watercolour wash",
 )
 grass = lambda x0, x1, y, h, q: "".join(
     path(
@@ -1298,10 +1339,8 @@ kn = (
         w=4,
     )
 )
-s.svg(
-    place("12", box(0) + box(693) + man + kn0),
-    label="Left, a person only stands in front of a blank white block. Right, a person kneels and draws on it",
-)
+s.svg(place("12", box(0) + man), label="A person only stands in front of a blank white block")
+s.svg(place("12", box(693)), label="Another blank white block")
 s.svg(
     place(
         "12",
@@ -1314,7 +1353,7 @@ s.svg(
     i=6,
 )
 s.svg(place("12", sway(arm, 940, 556, 4, 1.6)), (405, 362, 450, 408), cls="fade", i=0)
-s.svg(place("12", kn), (425, 315, 540, 462), cls="fade", i=0)
+s.svg(place("12", kn0 + kn), (425, 315, 540, 485), "A person kneeling to draw", cls="fade", i=0)
 s.t(341, 84, "a person who draws a single line", 35, "h2", w=660, cls="wide wipe", i=1)
 s.t(341, 569, "is more likely to draw another line", 35, "h2", w=660, cls="wide wipe", i=16)
 s.bn("যে একটা দাগ টানে, তার আরেকটা দাগ টানার সম্ভাবনা বেশি।", 25)
@@ -1407,7 +1446,8 @@ R1 = "M187 572L193 590L182 604M193 590L202 608M193 586L170 594L156 601M205 568L2
 R2 = "M657 570L640 592L600 598M640 592L614 602M648 582L628 592M676 566L672 588L655 610L656 634M672 588L684 612M665 598L634 612M690 566L706 590L712 610M706 590L730 604M700 582L722 574L740 562M722 574L738 578M672 606L686 630"
 R3 = "M1112 560L1085 580L1030 572M1085 580L1050 594L1014 596M1050 594L1025 600M1100 572L1070 604L1025 626M1070 604L1066 625M1130 565L1110 600L1090 625L1060 660M1110 600L1078 612M1090 625L1100 655M1150 565L1125 610L1138 664M1125 610L1112 632M1160 565L1165 590L1145 610L1165 655M1165 590L1180 600M1172 556L1205 575L1212 610L1200 640L1188 666M1212 610L1235 635L1255 664M1212 628L1225 655M1205 575L1240 585L1275 605M1235 635L1250 630"
 roots = lambda d, w: path(d, s="#F0D9BE", w=w)
-s.svg(place("14", soil(37) + soil(513) + soil(982)), (80, 415, 580, 490), "Three blocks of soil")
+for x in (37, 513, 982):
+    s.svg(place("14", soil(x)), label="A block of soil")
 for i, (d, w, b, dl) in enumerate(
     [(R1, 3, (125, 440, 170, 462), 2), (R2, 3, (298, 438, 358, 472), 12), (R3, 3.2, (455, 435, 565, 484), 24)]
 ):
@@ -1510,7 +1550,8 @@ s.svg(
     cls="bloom",
     i=39,
 )
-s.svg(place("14", seed(188, 549) + seed(680, 543) + seed(1148, 541)), (120, 423, 530, 448))
+for x, y in ((188, 549), (680, 543), (1148, 541)):
+    s.svg(place("14", seed(x, y)))
 for x, l, i in [(147, "From theory", 0), (331, "From practice", 10), (511, "From mistakes", 22)]:
     s.t(x, 523, l, 23, "h3", w=180, cls="fade", i=i)
 s.t(342, 160, "HOW MUCH YOU GROW", 38, "h2")
@@ -1567,16 +1608,16 @@ icon(grp(a, (3, 4)), (570, 588, 1350, 892), 215, 165, 290, 150, "A key", 6)
 a = art("surviving")
 icon(grp(a, (15,)), (1403, 412, 1528, 614), 590, 165, 150, 215, "A bright candle", 7.5)
 a = art("three-rules")
-icon(grp(a, (8, 9)), (560, 154, 752, 350), 960, 165, 210, 210, "A glowing light bulb", 9)
+icon(grp(a, (10, 11)), (560, 154, 752, 350), 960, 165, 210, 210, "A glowing light bulb", 9)
 a = art("new-water")
-icon(grp(a, (2,)), (751, 272, 963, 438), 1325, 165, 225, 180, "A leaping goldfish", 10.5)
+icon(grp(a, (4,)), (751, 272, 963, 438), 1325, 165, 225, 180, "A leaping goldfish", 10.5)
 a = art("let-go")
 icon(grp(a, (1,)), (633, 181, 872, 663), 1712, 178, 190, 250, "A diver tied to a heavy rock", 12)
 a = art("responsibility")
 icon(
-    grp(a, (6,))
-    + f'<g><defs><clipPath id="stump"><rect x="640" y="806" width="345" height="150"/></clipPath></defs><g clip-path="url(#stump)">{grp(a,(5,))}</g></g>'
-    + grp(a, (6,)),
+    grp(a, (8,))
+    + f'<g><defs><clipPath id="stump"><rect x="640" y="806" width="345" height="150"/></clipPath></defs><g clip-path="url(#stump)">{grp(a,(7,))}</g></g>'
+    + grp(a, (8,)),
     (621, 463, 990, 958),
     205,
     540,
@@ -1617,23 +1658,7 @@ icon(
     16.5,
 )
 a = art("single-line")
-leg = (
-    path(
-        "M1082 620C1062 660 1060 705 1075 716L1108 735L1112 780L1120 784L1126 778L1133 782L1142 775L1138 712L1118 690L1178 610L1140 600Z",
-        "#FCF3B4",
-        w=4,
-    )
-    + path(
-        "M1040 612L1016 685L994 684C988 692 996 697 1006 697C1015 706 1030 710 1037 700L1088 622Z",
-        "#FCF3B4",
-        w=4,
-    )
-    + path("M1122 690L1097 686M1138 712C1130 698 1110 698 1108 714", w=4)
-)
-q = next(q for q in ALL if q.id == "single-line")
-leg = f'<g transform="translate({q.tx:.2f} {q.ty:.2f}) scale({q.sc})"><g transform="translate(80 180) scale(.38462)">{leg}</g></g>'
-icon(leg + grp(a, (1, 2, 3)), (1005, 457, 1247, 705), 600, 912, 220, 215, "A person drawing a first line", 18)
-A = [q for q in ALL if q.id == "attempts"][0]
+icon(grp(a, (2, 3, 4)), (1005, 457, 1247, 705), 600, 912, 220, 215, "A person drawing a first line", 18)
 rows = art("attempts")
 c = ""
 for n, r in enumerate((0, 3, 6, 10, 13)):
@@ -1642,11 +1667,7 @@ for n, r in enumerate((0, 3, 6, 10, 13)):
 icon(c, (634, 116, 858, 385), 1330, 925, 170, 190, "Broken circles turning into perfect ones", 19.5)
 a = art("how-you-grow")
 icon(
-    '<defs><clipPath id="soil"><rect x="1190" y="600" width="300" height="200"/></clipPath></defs><g clip-path="url(#soil)">'
-    + grp(a, (0,))
-    + "</g>"
-    + grp(a, (3, 6, 9))
-    + grp(a, (7, 8)),
+    grp(a, (2, 5, 8, 13, 9, 10)),
     (1195, 262, 1465, 792),
     1712,
     885,
@@ -1715,10 +1736,44 @@ for q in ALL:
             f'<p class="tx by" style="left:1472px;top:36px;width:400px;color:{"#111" if q.id in ("let-go","single-line") else "#6B6B6B"}">slides by shamim.website</p>'
         )
 
+# What each click brings, in the order a speaker would say it
+STEPS = {
+    "cover": [[13, 14], [15, 16, 17]],
+    "key": [[0, 7], [1, 2], [3, 6, 8], [4], [9]],
+    "surviving": [
+        [4, 5, 6, 16, 17, 18],
+        [1, 7, 8, 9, 19, 20, 21],
+        [2, 10, 11, 12, 22, 23, 24],
+        [3, 13, 14, 25, 26],
+        [15, 27],
+        [29],
+        [30],
+    ],
+    "three-rules": [
+        [1, 10, 12],
+        [4, 5, 11, 13, 14],
+        [2, 15, 17],
+        [6, 7, 16, 18, 19],
+        [3, 20, 22],
+        [8, 9, 21, 23, 24],
+        [27],
+    ],
+    "new-water": [[0], [1, 3, 4], [2], [7]],
+    "let-go": [[1], [4], [2, 3], [5], [7]],
+    "responsibility": [[5, 12, 13], [6, 14], [2, 7, 8, 9], [10, 15, 16, 17, 18], [11, 19], [22]],
+    "try": [[0, 4, 7], [1, 5], [6], [2, 8], [9]],
+    "ugly-action": [[1, *range(2, 11), 11], [12], [13, 25], [*range(14, 23)], [23], [27]],
+    "start-now": [[3], [1, 2], [4], [5]],
+    "single-line": [[0], [1, 3, 4], [2], [6], [7]],
+    "attempts": [[0, 1, 2, 3], [4, 5, 6, 7, 8], [9, 10, 11, 12, 13], [15], [16]],
+    "how-you-grow": [[0, 3, 6, 11, 14], [1, 4, 7, 12, 15], [2, 5, 8, 9, 10, 13, 16], [19]],
+}
+for q in ALL:
+    q.stage(STEPS[q.id])
 for q in ALL:
     q.save()
 _f = R / "slides/three-rules.html"
-_f.write_text(_f.read_text().replace('top:712px;--i:352"', 'top:712px;--i:352;border-radius:4px"'))
+_f.write_text(re.sub(r'(top:712px;--i:\d+)"', r'\1;border-radius:4px"', _f.read_text()))
 css = """/* 12 images to change your life: shared look */
 section { padding: 0; color: #111; }
 .art { position: absolute; }
@@ -1790,6 +1845,12 @@ css = (
         ".walk { animation: walk 800ms cubic-bezier(0.77,0,0.175,1)", ".walk { animation: walk 2800ms linear"
     )
 )
+# The same animations again for parts that wait for a click
+css += "\n/* parts that wait for a click */\n.fragment { opacity: 0; }\n.fragment.visible { opacity: 1; }\n"
+for m in MOVES:
+    css += (
+        re.search(rf"^\.{m} \{{.*$", css, re.M)[0].replace(f".{m} ", f".fragment.visible.do-{m} ", 1) + "\n"
+    )
 (R / "deck.css").write_text(css)
 g = lambda n, w="": {
     "family": n,
