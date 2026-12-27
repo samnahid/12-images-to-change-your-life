@@ -1,0 +1,59 @@
+/* 12 images to change your life: shared look */
+section { padding: 0; color: #111; }
+.art { position: absolute; }
+.tx { position: absolute; margin: 0; white-space: nowrap; font-weight: 400; }
+.gbv .tx { font-family: 'Patrick Hand', 'Comic Sans MS', cursive; }
+.ozo .tx { font-family: 'Grandstander', 'Trebuchet MS', sans-serif; font-weight: 500; }
+.heavy .tx { font-family: 'Grandstander', 'Trebuchet MS', sans-serif; font-weight: 800; }
+.brush .tx { font-family: 'Mansalva', 'Comic Sans MS', cursive; text-shadow: 1px 0 0 #111, 0 1px 0 #111; }
+.mono .tx { font-family: 'Source Code Pro', 'Courier New', monospace; font-weight: 500; }
+.marker .tx { font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 700; text-shadow: 1px 0 0 #111, -1px 0 0 #111, 0 1px 0 #111, 0 -1px 0 #111, 2px 1px 0 #111; }
+.sp { letter-spacing: 3px; }
+.wide { letter-spacing: 0px; word-spacing: 10px; }
+.halo { text-shadow: 6px 0 0 #fff, -6px 0 0 #fff, 0 6px 0 #fff, 0 -6px 0 #fff, 4px 4px 0 #fff, -4px 4px 0 #fff, 4px -4px 0 #fff, -4px -4px 0 #fff; }
+
+.tx.bn { font-family: 'Atma', 'Hind Siliguri', 'Nirmala UI', sans-serif; font-weight: 500; font-size: 50px; line-height: 1.5; text-align: center; text-shadow: none; letter-spacing: 0px; }
+
+section .tx.by { font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-weight: 400; font-size: 30px; line-height: 1.2; text-align: right; text-shadow: none; letter-spacing: 0px; }
+
+/* one-shot motion when a slide arrives; the plain rule is the finished look */
+.fade { animation: fade 350ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: calc(var(--i) * 10ms); }
+.pop { animation: pop 500ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: calc(var(--i) * 10ms); }
+.wipe { animation: wipe 800ms cubic-bezier(0.77,0,0.175,1) both; animation-delay: calc(var(--i) * 10ms); }
+.down { animation: down 1000ms cubic-bezier(0.77,0,0.175,1) both; animation-delay: calc(var(--i) * 10ms); }
+.grow { animation: grow 800ms cubic-bezier(0.77,0,0.175,1) both; animation-delay: calc(var(--i) * 10ms); }
+.leap { animation: leap 800ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: calc(var(--i) * 10ms); }
+.sink { animation: sink 900ms cubic-bezier(0.77,0,0.175,1) both; animation-delay: calc(var(--i) * 10ms); }
+.rise { animation: rise 900ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: calc(var(--i) * 10ms); }
+.walk { animation: walk 2800ms linear both; animation-delay: calc(var(--i) * 10ms); }
+.teeth { animation: teeth 1100ms cubic-bezier(0.77,0,0.175,1) both; animation-delay: calc(var(--i) * 10ms); }
+.unwipe { animation: unwipe 700ms cubic-bezier(0.77,0,0.175,1) both; animation-delay: calc(var(--i) * 10ms); }
+.splash { animation: splash 600ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: calc(var(--i) * 10ms); }
+.plank { animation: plank 420ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: calc(var(--i) * 10ms); }
+.roll { animation: roll 800ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: calc(var(--i) * 10ms); }
+.write { animation: write 2200ms linear both; animation-delay: calc(var(--i) * 10ms); }
+.ink { animation: grow 2200ms linear both; animation-delay: calc(var(--i) * 10ms); }
+.bloom { animation: bloom 900ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: calc(var(--i) * 10ms); }
+.rise2 { animation: rise2 500ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: calc(var(--i) * 10ms); }
+.slow { animation-duration: 1400ms; }
+.trace { animation: trace 2200ms linear both; animation-delay: calc(var(--i) * 10ms); }
+.trail { animation: trail 2200ms linear both; animation-delay: calc(var(--i) * 10ms); }
+@keyframes trace { from { clip-path: inset(0% 100% 0% 0%); } to { clip-path: inset(0% 0% 0% 0%); } }
+@keyframes trail { 0% { opacity: 0; transform: translate(-910px, 6px); } 6% { opacity: 1; transform: translate(-855px, -34px); } 12% { opacity: 1; transform: translate(-800px, 2px); } 20% { opacity: 1; transform: translate(-725px, -2px); } 27% { opacity: 1; transform: translate(-663px, -38px); } 35% { opacity: 1; transform: translate(-593px, 6px); } 43% { opacity: 1; transform: translate(-515px, -24px); } 51% { opacity: 1; transform: translate(-449px, 8px); } 60% { opacity: 1; transform: translate(-365px, -36px); } 66% { opacity: 1; transform: translate(-305px, -36px); } 74% { opacity: 1; transform: translate(-235px, 4px); } 80% { opacity: 1; transform: translate(-179px, -30px); } 93% { opacity: 1; transform: translate(-63px, -40px); } 100% { opacity: 1; transform: translate(0px, 0px); } }
+@keyframes teeth { from { opacity: 0; transform: translate(-60px, -500px); } to { opacity: 1; transform: translate(0px, 0px); } }
+@keyframes unwipe { from { opacity: 0; clip-path: inset(0% 0% 0% 100%); } to { opacity: 1; clip-path: inset(0% 0% 0% 0%); } }
+@keyframes splash { from { opacity: 0; transform: translate(0px, 90px) scale(0.6); } to { opacity: 1; transform: translate(0px, 0px) scale(1); } }
+@keyframes plank { from { opacity: 0; transform: translate(0px, -90px); } to { opacity: 1; transform: translate(0px, 0px); } }
+@keyframes roll { from { opacity: 0; transform: translate(-160px, 0px); } to { opacity: 1; transform: translate(0px, 0px); } }
+@keyframes bloom { from { opacity: 0; transform: rotate(-60deg) scale(0.4); } to { opacity: 1; transform: rotate(0deg) scale(1); } }
+@keyframes rise2 { from { opacity: 0; transform: translate(-30px, 0px); } to { opacity: 1; transform: translate(0px, 0px); } }
+@keyframes write { 0% { transform: translate(-183px, 82px); } 22% { transform: translate(-25px, 74px); } 34% { transform: translate(-17px, 54px); } 48% { transform: translate(-50px, 40px); } 62% { transform: translate(-126px, 27px); } 74% { transform: translate(-104px, 7px); } 100% { transform: translate(0px, 0px); }  }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes wipe { from { opacity: 0; clip-path: inset(0% 100% 0% 0%); } to { opacity: 1; clip-path: inset(0% 0% 0% 0%); } }
+@keyframes down { from { opacity: 0; clip-path: inset(0% 0% 100% 0%); } to { opacity: 1; clip-path: inset(0% 0% 0% 0%); } }
+@keyframes grow { from { opacity: 0; clip-path: inset(100% 0% 0% 0%); } to { opacity: 1; clip-path: inset(0% 0% 0% 0%); } }
+@keyframes leap { from { opacity: 0; transform: translate(-130px, 210px) rotate(-35deg); } to { opacity: 1; transform: translate(0px, 0px) rotate(0deg); } }
+@keyframes sink { from { opacity: 0; transform: translate(0px, -140px); } to { opacity: 1; transform: translate(0px, 0px); } }
+@keyframes rise { from { opacity: 0; transform: translate(0px, 120px); } to { opacity: 1; transform: translate(0px, 0px); } }
+@keyframes walk { 0% { opacity: 0; transform: translate(-299px, -4px); } 12% { opacity: 1; transform: translate(-261px, 12px); } 25% { opacity: 1; transform: translate(-220px, 24px); } 38% { opacity: 1; transform: translate(-184px, 35px); } 50% { opacity: 1; transform: translate(-147px, 33px); } 62% { opacity: 1; transform: translate(-111px, 35px); } 75% { opacity: 1; transform: translate(-73px, 26px); } 88% { opacity: 1; transform: translate(-34px, 14px); } 100% { opacity: 1; transform: translate(0px, 0px); } }

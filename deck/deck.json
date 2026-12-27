@@ -1,0 +1,72 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-27T07:43:09Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "12 images to change your life",
+ "order": [
+  "cover",
+  "key",
+  "surviving",
+  "three-rules",
+  "new-water",
+  "let-go",
+  "responsibility",
+  "try",
+  "ugly-action",
+  "start-now",
+  "single-line",
+  "attempts",
+  "how-you-grow"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s0": {
+   "description": "Cover",
+   "start": "cover"
+  },
+  "s1": {
+   "description": "Hard times shape you, and letting go helps you heal",
+   "start": "key"
+  },
+  "s2": {
+   "description": "Start before you are ready and keep going",
+   "start": "try"
+  }
+ },
+ "faces": {
+  "patrick-hand": {
+   "family": "Patrick Hand",
+   "href": "https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+  },
+  "grandstander": {
+   "family": "Grandstander",
+   "href": "https://fonts.googleapis.com/css2?family=Grandstander:wght@400..800&display=swap"
+  },
+  "mansalva": {
+   "family": "Mansalva",
+   "href": "https://fonts.googleapis.com/css2?family=Mansalva&display=swap"
+  },
+  "source-code-pro": {
+   "family": "Source Code Pro",
+   "href": "https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&display=swap"
+  },
+  "gaegu": {
+   "family": "Gaegu",
+   "href": "https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap"
+  },
+  "atma": {
+   "family": "Atma",
+   "href": "https://fonts.googleapis.com/css2?family=Atma:wght@400;500;600&display=swap"
+  }
+ },
+ "designSystems": []
+}
